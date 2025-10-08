@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能眼镜社交辅助系统 - 测试UI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        secondary: '#10B981',
+                        accent: '#8B5CF6',
+                        dark: '#1E293B',
+                        light: '#F8FAFC'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .backdrop-blur-sm {
+                backdrop-filter: blur(4px);
+            }
+            .transition-all-300 {
+                transition: all 0.3s ease;
+            }
+            .shadow-custom {
+                box-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.1), 0 8px 10px -6px rgba(59, 130, 246, 0.1);
+            }
+            .bg-gradient-blue {
+                background: linear-gradient(135deg, #3B82F6 0%, #8B5CF6 100%);
+            }
+            .bg-gradient-green {
+                background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 min-h-screen">
+    <!-- 顶部导航 -->
+    <nav class="bg-white shadow-md fixed w-full top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <i class="fa fa-glasses text-primary text-2xl mr-3"></i>
+                    <span class="font-bold text-xl text-primary">智能眼镜社交辅助系统</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span id="system-status" class="px-3 py-1 rounded-full text-sm font-medium bg-red-100 text-red-800">
+                        <i class="fa fa-circle text-xs animate-pulse mr-1"></i>系统未开启
+                    </span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主内容区域 -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-16">
+        <!-- 欢迎界面 -->
+        <section id="welcome-screen" class="py-16 text-center">
+            <div class="max-w-2xl mx-auto">
+                <div class="bg-white rounded-2xl p-8 shadow-custom mb-8">
+                    <h1 class="text-[clamp(1.8rem,4vw,2.5rem)] font-bold text-gray-900 mb-6">
+                        开始社交辅助测试
+                    </h1>
+                    <p class="text-lg text-gray-600 mb-8">
+                        通过这个界面，您可以测试智能眼镜社交辅助系统的核心功能
+                    </p>
+                    <button id="start-button" class="bg-gradient-blue text-white px-8 py-4 rounded-lg text-lg font-medium hover:shadow-lg transition-all-300 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-50">
+                        <i class="fa fa-play-circle mr-2"></i>开始测试
+                    </button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-white rounded-xl p-6 shadow-sm">
+                        <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mb-4 mx-auto">
+                            <i class="fa fa-user-plus text-primary text-xl"></i>
+                        </div>
+                        <h3 class="font-bold text-lg mb-2">录入人物信息</h3>
+                        <p class="text-gray-600 text-sm">上传照片并添加相关信息到系统</p>
+                    </div>
+                    <div class="bg-white rounded-xl p-6 shadow-sm">
+                        <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mb-4 mx-auto">
+                            <i class="fa fa-comments text-accent text-xl"></i>
+                        </div>
+                        <h3 class="font-bold text-lg mb-2">模拟对话</h3>
+                        <p class="text-gray-600 text-sm">根据场景和目的进行智能对话测试</p>
+                    </div>
+                    <div class="bg-white rounded-xl p-6 shadow-sm">
+                        <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mb-4 mx-auto">
+                            <i class="fa fa-robot text-secondary text-xl"></i>
+                        </div>
+                        <h3 class="font-bold text-lg mb-2">AI辅助回复</h3>
+                        <p class="text-gray-600 text-sm">系统生成智能回复建议供选择</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 录入人物信息界面 -->
+        <section id="profile-input-screen" class="py-12 hidden">
+            <div class="max-w-3xl mx-auto bg-white rounded-2xl p-8 shadow-custom">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6">录入测试人物信息</h2>
+                <form id="profile-form" class="space-y-6">
+                    <div class="space-y-4">
+                        <label class="block text-sm font-medium text-gray-700">
+                            测试人物照片
+                            <span class="text-red-500 ml-1">*</span>
+                        </label>
+                        <div class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-lg hover:bg-gray-50 transition-all-300">
+                            <div class="space-y-1 text-center">
+                                <i class="fa fa-cloud-upload text-5xl text-gray-400 mb-2"></i>
+                                <div class="flex text-sm text-gray-600">
+                                    <label for="profile-photo" class="relative cursor-pointer bg-white rounded-md font-medium text-primary hover:text-blue-600">
+                                        <span>上传照片</span>
+                                        <input id="profile-photo" name="profile-photo" type="file" class="sr-only" accept="image/*">
+                                    </label>
+                                    <p class="pl-1">或拖拽文件到此处</p>
+                                </div>
+                                <p class="text-xs text-gray-500">PNG, JPG (最大 10MB)</p>
+                            </div>
+                        </div>
+                        <div id="profile-photo-preview" class="hidden mt-4">
+                            <img id="preview-image" src="" alt="预览图" class="max-h-40 mx-auto rounded-lg">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="contact-name" class="block text-sm font-medium text-gray-700 mb-1">
+                                姓名
+                                <span class="text-red-500 ml-1">*</span>
+                            </label>
+                            <input type="text" id="contact-name" name="contact-name" required
+                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary">
+                        </div>
+                        <div>
+                            <label for="contact-id" class="block text-sm font-medium text-gray-700 mb-1">
+                                测试ID
+                                <span class="text-red-500 ml-1">*</span>
+                            </label>
+                            <input type="text" id="contact-id" name="contact-id" required value="test_" 
+                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary">
+                            <p class="mt-1 text-xs text-gray-500">使用test_前缀以便后续清理</p>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="contact-tags" class="block text-sm font-medium text-gray-700 mb-1">
+                            标签（用逗号分隔）
+                        </label>
+                        <input type="text" id="contact-tags" name="contact-tags" 
+                            placeholder="例如：AI, 创业, 音乐, 旅行" 
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary">
+                    </div>
+
+                    <div>
+                        <label for="last-meeting" class="block text-sm font-medium text-gray-700 mb-1">
+                            上次见面日期
+                        </label>
+                        <input type="date" id="last-meeting" name="last-meeting" 
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary">
+                    </div>
+
+                    <div class="flex justify-end space-x-4">
+                        <button type="button" id="back-to-welcome" class="px-5 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 focus:outline-none">
+                            返回
+                        </button>
+                        <button type="submit" class="bg-gradient-blue text-white px-5 py-2 rounded-lg font-medium hover:shadow-md transition-all-300 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-50">
+                            下一步：开始对话测试
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- 对话测试界面 -->
+        <section id="conversation-screen" class="py-12 hidden">
+            <div class="max-w-4xl mx-auto">
+                <div class="bg-white rounded-2xl shadow-custom overflow-hidden">
+                    <!-- 对话头部 -->
+                    <div class="bg-gradient-blue text-white p-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <h2 class="text-2xl font-bold"><i class="fa fa-comments-o mr-2"></i>对话模拟测试</h2>
+                            <div id="current-contact-info" class="text-right">
+                                <div id="contact-name-display" class="font-medium text-lg"></div>
+                                <div id="scene-purpose-display" class="text-sm opacity-90"></div>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap gap-3">
+                            <div class="bg-white/20 px-3 py-1 rounded-full text-sm backdrop-blur-sm">
+                                <i class="fa fa-calendar mr-1"></i>
+                                <span id="conversation-date"></span>
+                            </div>
+                            <div class="bg-white/20 px-3 py-1 rounded-full text-sm backdrop-blur-sm">
+                                <i class="fa fa-map-marker mr-1"></i>
+                                <span id="conversation-scene"></span>
+                            </div>
+                            <div class="bg-white/20 px-3 py-1 rounded-full text-sm backdrop-blur-sm">
+                                <i class="fa fa-bullseye mr-1"></i>
+                                <span id="conversation-purpose"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 对话配置 -->
+                    <div id="conversation-config" class="p-6 border-b border-gray-200">
+                        <h3 class="text-lg font-bold text-gray-900 mb-4">对话配置</h3>
+                        <form id="conversation-form" class="space-y-4">
+                            <div class="space-y-4">
+                                <label class="block text-sm font-medium text-gray-700">
+                                    对话时照片
+                                    <span class="text-red-500 ml-1">*</span>
+                                </label>
+                                <div class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-lg hover:bg-gray-50 transition-all-300">
+                                    <div class="space-y-1 text-center">
+                                        <i class="fa fa-user-circle-o text-5xl text-gray-400 mb-2"></i>
+                                        <div class="flex text-sm text-gray-600">
+                                            <label for="conversation-photo" class="relative cursor-pointer bg-white rounded-md font-medium text-primary hover:text-blue-600">
+                                                <span>上传照片</span>
+                                                <input id="conversation-photo" name="conversation-photo" type="file" class="sr-only" accept="image/*">
+                                            </label>
+                                            <p class="pl-1">或拖拽文件到此处</p>
+                                        </div>
+                                        <p class="text-xs text-gray-500">PNG, JPG (最大 10MB)</p>
+                                    </div>
+                                </div>
+                                <div id="conversation-photo-preview" class="hidden mt-4">
+                                    <img id="conversation-preview-image" src="" alt="预览图" class="max-h-40 mx-auto rounded-lg">
+                                    <button id="clear-conversation-photo" class="mt-2 text-red-500 text-sm hover:text-red-700 focus:outline-none">
+                                        <i class="fa fa-trash mr-1"></i>移除照片
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label for="scene" class="block text-sm font-medium text-gray-700 mb-1">
+                                        场景描述
+                                        <span class="text-red-500 ml-1">*</span>
+                                    </label>
+                                    <input type="text" id="scene" name="scene" required 
+                                        placeholder="请描述当前场景，例如：在会议室讨论项目、在咖啡厅遇到朋友" 
+                                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary">
+                                </div>
+                                <div>
+                                    <label for="purpose" class="block text-sm font-medium text-gray-700 mb-1">
+                                        对话目的
+                                        <span class="text-red-500 ml-1">*</span>
+                                    </label>
+                                    <input type="text" id="purpose" name="purpose" required 
+                                        placeholder="请描述对话目的，例如：问候对方、讨论工作进展、寻求合作" 
+                                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary">
+                                </div>
+                            </div>
+
+                            <div class="flex justify-end">
+                                <button type="submit" class="bg-gradient-blue text-white px-6 py-3 rounded-lg font-medium hover:shadow-md transition-all-300 focus:outline-none">
+                                    <i class="fa fa-paper-plane mr-2"></i>开始对话
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- 对话区域 -->
+                    <div id="conversation-area" class="hidden">
+                        <!-- 对话背景图 -->
+                        <div id="conversation-background" class="h-64 bg-gray-200 relative">
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <div id="background-image" class="max-h-full max-w-full object-contain"></div>
+                            </div>
+                            <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-4">
+                                <div class="text-white font-medium">对话中...</div>
+                            </div>
+                        </div>
+
+                        <!-- 对话消息 -->
+                        <div id="messages-container" class="p-4 h-80 overflow-y-auto space-y-4">
+                            <!-- 系统提示 -->
+                            <div class="text-center">
+                                <span class="inline-block bg-gray-100 text-gray-600 text-sm px-3 py-1 rounded-full">
+                                    对话已开始，请输入对方的话
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- 输入区域 -->
+                        <div class="p-4 border-t border-gray-200">
+                            <div class="flex space-x-3">
+                                <input type="text" id="message-input" placeholder="输入对方说的话，按回车发送..." 
+                                    class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary">
+                                <button id="send-message" class="bg-primary text-white p-2 rounded-lg hover:bg-blue-600 transition-all-300 focus:outline-none">
+                                    <i class="fa fa-paper-plane"></i>
+                                </button>
+                                <button id="voice-input" class="bg-green-100 text-secondary p-2 rounded-lg hover:bg-green-200 transition-all-300 focus:outline-none">
+                                    <i class="fa fa-microphone"></i>
+                                </button>
+                                <button id="diagnostic-button" class="bg-yellow-100 text-yellow-600 p-2 rounded-lg hover:bg-yellow-200 transition-all-300 focus:outline-none" title="测试后端连接">
+                                    <i class="fa fa-wrench"></i>
+                                </button>
+                            </div>
+                            <div id="voice-input-status" class="mt-2 text-sm text-gray-500 hidden">
+                                <i class="fa fa-microphone-slash mr-1"></i>
+                                <span id="voice-status-text">准备录音</span>
+                            </div>
+                        </div>
+
+                        <!-- 操作按钮 -->
+                        <div class="p-4 border-t border-gray-200 flex justify-between">
+                            <button id="end-conversation" class="bg-red-500 text-white px-5 py-2 rounded-lg font-medium hover:bg-red-600 transition-all-300 focus:outline-none">
+                                <i class="fa fa-stop-circle mr-2"></i>结束对话并清理数据
+                            </button>
+                            <div class="space-x-2">
+                                <button id="debug-mode-toggle" class="bg-blue-50 text-blue-600 px-4 py-2 rounded-lg font-medium hover:bg-blue-100 transition-all-300 focus:outline-none text-sm">
+                                    <i class="fa fa-bug mr-1"></i>开启调试模式
+                                </button>
+                                <button id="restart-conversation" class="bg-gray-200 text-gray-700 px-5 py-2 rounded-lg font-medium hover:bg-gray-300 transition-all-300 focus:outline-none">
+                                    <i class="fa fa-refresh mr-2"></i>重新开始对话
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 结束界面 -->
+        <section id="end-screen" class="py-16 text-center hidden">
+            <div class="max-w-2xl mx-auto bg-white rounded-2xl p-8 shadow-custom">
+                <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mb-6 mx-auto">
+                    <i class="fa fa-check text-secondary text-3xl"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-900 mb-4">测试完成</h2>
+                <p class="text-lg text-gray-600 mb-8">
+                    您的测试已完成，所有测试数据已清理。
+                </p>
+                <div class="flex flex-col sm:flex-row justify-center gap-4">
+                    <button id="new-test-button" class="bg-gradient-blue text-white px-6 py-3 rounded-lg font-medium hover:shadow-md transition-all-300 focus:outline-none">
+                        <i class="fa fa-plus-circle mr-2"></i>开始新测试
+                    </button>
+                    <button id="view-summary-button" class="bg-white border border-gray-300 text-gray-700 px-6 py-3 rounded-lg font-medium hover:bg-gray-50 transition-all-300 focus:outline-none">
+                        <i class="fa fa-bar-chart mr-2"></i>查看测试总结
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-gray-100 py-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-gray-600 text-sm">
+            <p>智能眼镜社交辅助系统 © 2024 - 测试UI</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        // 全局变量
+        let currentContact = null;
+        let currentConversation = {
+            messages: [],
+            useDeepSeek: true
+        };
+        let isRecording = false;
+        let mediaRecorder = null;
+        let audioChunks = [];
+        
+        // DOM 元素
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const profileInputScreen = document.getElementById('profile-input-screen');
+        const conversationScreen = document.getElementById('conversation-screen');
+        const endScreen = document.getElementById('end-screen');
+        const systemStatus = document.getElementById('system-status');
+        
+        // 欢迎界面元素
+        const startButton = document.getElementById('start-button');
+        
+        // 人物信息录入界面元素
+        const profileForm = document.getElementById('profile-form');
+        const profilePhoto = document.getElementById('profile-photo');
+        const profilePhotoPreview = document.getElementById('profile-photo-preview');
+        const previewImage = document.getElementById('preview-image');
+        const contactName = document.getElementById('contact-name');
+        const contactId = document.getElementById('contact-id');
+        const contactTags = document.getElementById('contact-tags');
+        const lastMeeting = document.getElementById('last-meeting');
+        const backToWelcome = document.getElementById('back-to-welcome');
+        
+        // 对话测试界面元素
+        const conversationForm = document.getElementById('conversation-form');
+        const conversationPhoto = document.getElementById('conversation-photo');
+        const conversationPhotoPreview = document.getElementById('conversation-photo-preview');
+        const conversationPreviewImage = document.getElementById('conversation-preview-image');
+        const clearConversationPhoto = document.getElementById('clear-conversation-photo');
+        const scene = document.getElementById('scene');
+        const purpose = document.getElementById('purpose');
+        const conversationConfig = document.getElementById('conversation-config');
+        const conversationArea = document.getElementById('conversation-area');
+        const backgroundImage = document.getElementById('background-image');
+        const messagesContainer = document.getElementById('messages-container');
+        const messageInput = document.getElementById('message-input');
+        const sendMessage = document.getElementById('send-message');
+        const voiceInput = document.getElementById('voice-input');
+        const voiceInputStatus = document.getElementById('voice-input-status');
+        const voiceStatusText = document.getElementById('voice-status-text');
+        const endConversation = document.getElementById('end-conversation');
+        const restartConversation = document.getElementById('restart-conversation');
+        const contactNameDisplay = document.getElementById('contact-name-display');
+        const scenePurposeDisplay = document.getElementById('scene-purpose-display');
+        const conversationDate = document.getElementById('conversation-date');
+        const conversationScene = document.getElementById('conversation-scene');
+        const conversationPurpose = document.getElementById('conversation-purpose');
+        const diagnosticButton = document.getElementById('diagnostic-button');
+        const debugModeToggle = document.getElementById('debug-mode-toggle');
+        
+        // 全局变量
+        let debugMode = false;
+        
+        // 结束界面元素
+        const newTestButton = document.getElementById('new-test-button');
+        const viewSummaryButton = document.getElementById('view-summary-button');
+        
+        // 初始化
+        function init() {
+            // 设置默认日期
+            const today = new Date().toISOString().split('T')[0];
+            lastMeeting.value = today;
+            conversationDate.textContent = today;
+            
+            // 绑定事件监听
+            bindEvents();
+            
+            // 自动开启系统
+            turnOnSystem();
+            
+            // 检查系统状态
+            checkSystemStatus();
+            setInterval(checkSystemStatus, 5000);
+        }
+        
+        // 诊断按钮功能
+        function runDiagnostics() {
+            // 创建诊断结果容器
+            const diagnosticResults = document.createElement('div');
+            diagnosticResults.className = 'flex justify-center mb-4';
+            diagnosticResults.innerHTML = `
+                <div class="bg-gray-50 border border-gray-200 rounded-lg p-4 w-full max-w-xl">
+                    <h4 class="font-semibold text-lg text-blue-600 mb-3">系统诊断结果</h4>
+                    <div id="diagnostic-list" class="space-y-2"></div>
+                </div>
+            `;
+            
+            const diagnosticList = diagnosticResults.querySelector('#diagnostic-list');
+            
+            // 显示诊断开始消息
+            addMessage('system', '正在进行系统诊断，请稍候...');
+            
+            // 延迟添加诊断结果，以便用户看到过程
+            setTimeout(async () => {
+                messagesContainer.appendChild(diagnosticResults);
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                
+                // 测试1: 检查系统状态
+                await testSystemStatus(diagnosticList);
+                
+                // 测试2: 检查/suggest API
+                await testSuggestAPI(diagnosticList);
+                
+                // 测试3: 检查/toggle API
+                await testToggleAPI(diagnosticList);
+                
+                // 测试4: 检查当前联系人数据
+                testContactData(diagnosticList);
+                
+                // 显示诊断完成消息
+                setTimeout(() => {
+                    addMessage('system', '诊断完成，请查看结果了解系统状态。');
+                }, 500);
+            }, 500);
+        }
+        
+        // 测试系统状态
+        async function testSystemStatus(listElement) {
+            const testItem = createTestItem('系统状态检查');
+            listElement.appendChild(testItem);
+            
+            try {
+                const response = await fetch('/');
+                const data = await response.json();
+                
+                if (response.ok && data.status === 'on') {
+                    updateTestItem(testItem, 'success', '系统已正常开启');
+                } else {
+                    updateTestItem(testItem, 'error', `系统状态异常: ${data.status || '未连接'}`);
+                }
+            } catch (error) {
+                updateTestItem(testItem, 'error', `无法连接到系统: ${error.message}`);
+            }
+        }
+        
+        // 测试/suggest API
+        async function testSuggestAPI(listElement) {
+            const testItem = createTestItem('回复建议API测试');
+            listElement.appendChild(testItem);
+            
+            try {
+                const response = await fetch('/suggest/', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        message: '测试消息',
+                        contact_id: currentContact ? currentContact.contact_id : 'c_001',
+                        scene: '测试场景',
+                        use_api: true
+                    })
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.status === 'success' && data.suggestion) {
+                        updateTestItem(testItem, 'success', `API正常工作，返回了建议`);
+                        
+                        if (debugMode) {
+                            // 在调试模式下显示API返回的建议
+                            const debugDetail = document.createElement('div');
+                            debugDetail.className = 'text-xs text-gray-500 mt-1 pl-6';
+                            debugDetail.textContent = `返回建议: ${data.suggestion}`;
+                            testItem.appendChild(debugDetail);
+                        }
+                    } else {
+                        updateTestItem(testItem, 'warning', `API返回异常: ${JSON.stringify(data)}`);
+                    }
+                } else {
+                    updateTestItem(testItem, 'error', `API请求失败: HTTP ${response.status}`);
+                }
+            } catch (error) {
+                updateTestItem(testItem, 'error', `API调用异常: ${error.message}`);
+            }
+        }
+        
+        // 测试/toggle API
+        async function testToggleAPI(listElement) {
+            const testItem = createTestItem('模式切换API测试');
+            listElement.appendChild(testItem);
+            
+            try {
+                const response = await fetch('/toggle/', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({action: 'status'})
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    updateTestItem(testItem, 'success', `当前模式: ${data.use_api ? 'DeepSeek API模式' : 'Mock模式'}`);
+                } else {
+                    updateTestItem(testItem, 'error', `API请求失败: HTTP ${response.status}`);
+                }
+            } catch (error) {
+                updateTestItem(testItem, 'error', `API调用异常: ${error.message}`);
+            }
+        }
+        
+        // 测试联系人数据
+        function testContactData(listElement) {
+            const testItem = createTestItem('联系人数据检查');
+            listElement.appendChild(testItem);
+            
+            if (currentContact) {
+                updateTestItem(testItem, 'success', `联系人数据正常: ${currentContact.name} (${currentContact.contact_id})`);
+                
+                if (debugMode) {
+                    // 在调试模式下显示详细联系人数据
+                    const debugDetail = document.createElement('div');
+                    debugDetail.className = 'text-xs text-gray-500 mt-1 pl-6';
+                    debugDetail.textContent = `标签: ${currentContact.tags.join(', ') || '无'} | 上次见面: ${currentContact.last_meeting}`;
+                    testItem.appendChild(debugDetail);
+                }
+            } else {
+                updateTestItem(testItem, 'warning', '未找到联系人数据');
+            }
+        }
+        
+        // 创建测试项
+        function createTestItem(title) {
+            const item = document.createElement('div');
+            item.className = 'flex items-center';
+            item.innerHTML = `
+                <div class="w-5 h-5 mr-2 flex-shrink-0"><i class="fa fa-spinner fa-spin text-gray-400"></i></div>
+                <div class="text-sm flex-grow">${title}</div>
+                <div class="text-sm text-gray-500">测试中...</div>
+            `;
+            return item;
+        }
+        
+        // 更新测试项结果
+        function updateTestItem(item, status, message) {
+            let icon = '';
+            let color = '';
+            
+            switch(status) {
+                case 'success':
+                    icon = 'fa-check-circle';
+                    color = 'text-green-500';
+                    break;
+                case 'error':
+                    icon = 'fa-times-circle';
+                    color = 'text-red-500';
+                    break;
+                case 'warning':
+                    icon = 'fa-exclamation-circle';
+                    color = 'text-yellow-500';
+                    break;
+            }
+            
+            item.innerHTML = `
+                <div class="w-5 h-5 mr-2 flex-shrink-0"><i class="fa ${icon} ${color}"></i></div>
+                <div class="text-sm flex-grow">${item.querySelector('.text-sm.flex-grow').textContent}</div>
+                <div class="text-sm ${color}">${message}</div>
+            `;
+        }
+        
+        // 切换调试模式
+        function toggleDebugMode() {
+            debugMode = !debugMode;
+            
+            if (debugMode) {
+                debugModeToggle.innerHTML = '<i class="fa fa-bug mr-1"></i>关闭调试模式';
+                debugModeToggle.classList.remove('bg-blue-50', 'text-blue-600');
+                debugModeToggle.classList.add('bg-yellow-50', 'text-yellow-600');
+                addMessage('system', '调试模式已开启，将显示更多详细信息。');
+            } else {
+                debugModeToggle.innerHTML = '<i class="fa fa-bug mr-1"></i>开启调试模式';
+                debugModeToggle.classList.remove('bg-yellow-50', 'text-yellow-600');
+                debugModeToggle.classList.add('bg-blue-50', 'text-blue-600');
+                addMessage('system', '调试模式已关闭。');
+            }
+        }
+        
+        // 绑定事件
+        function bindEvents() {
+            // 欢迎界面
+            startButton.addEventListener('click', startTest);
+            
+            // 人物信息录入界面
+            profilePhoto.addEventListener('change', handleProfilePhotoChange);
+            profileForm.addEventListener('submit', handleProfileSubmit);
+            backToWelcome.addEventListener('click', backToWelcomeScreen);
+            
+            // 对话测试界面
+            conversationForm.addEventListener('submit', handleConversationSubmit);
+            conversationPhoto.addEventListener('change', handleConversationPhotoChange);
+            sendMessage.addEventListener('click', sendUserMessage);
+            messageInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendUserMessage();
+                }
+            });
+            voiceInput.addEventListener('click', toggleVoiceRecording);
+            endConversation.addEventListener('click', handleEndConversation);
+            restartConversation.addEventListener('click', handleRestartConversation);
+            diagnosticButton.addEventListener('click', runDiagnostics);
+            debugModeToggle.addEventListener('click', toggleDebugMode);
+            
+            // 结束界面
+            newTestButton.addEventListener('click', startNewTest);
+            viewSummaryButton.addEventListener('click', viewTestSummary);
+        }
+        
+        // 检查系统状态
+        async function checkSystemStatus() {
+            try {
+                const response = await fetch('/');
+                const data = await response.json();
+                
+                if (data.status === 'on') {
+                    systemStatus.innerHTML = '<i class="fa fa-circle text-xs animate-pulse mr-1"></i>系统已开启';
+                    systemStatus.className = 'px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800';
+                } else {
+                    systemStatus.innerHTML = '<i class="fa fa-circle text-xs animate-pulse mr-1"></i>系统未开启';
+                    systemStatus.className = 'px-3 py-1 rounded-full text-sm font-medium bg-red-100 text-red-800';
+                }
+            } catch (error) {
+                systemStatus.innerHTML = '<i class="fa fa-circle text-xs animate-pulse mr-1"></i>服务未连接';
+                systemStatus.className = 'px-3 py-1 rounded-full text-sm font-medium bg-yellow-100 text-yellow-800';
+            }
+        }
+        
+        // 开启系统
+        async function turnOnSystem() {
+            try {
+                await fetch('/toggle/', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({action: 'on'})
+                });
+                await checkSystemStatus();
+            } catch (error) {
+                console.error('开启系统失败:', error);
+            }
+        }
+        
+        // 开始测试
+        async function startTest() {
+            await turnOnSystem();
+            welcomeScreen.classList.add('hidden');
+            profileInputScreen.classList.remove('hidden');
+        }
+        
+        // 处理照片上传预览
+        function handleProfilePhotoChange(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    previewImage.src = event.target.result;
+                    profilePhotoPreview.classList.remove('hidden');
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+        
+        // 处理对话照片上传
+        function handleConversationPhotoChange(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    // 确保图片正确显示在对话框上方
+                    backgroundImage.src = event.target.result;
+                    backgroundImage.className = 'max-h-40 w-full object-cover rounded-md shadow-lg';
+                    // 同时更新预览图
+                    conversationPreviewImage.src = event.target.result;
+                    conversationPhotoPreview.classList.remove('hidden');
+                    
+                    // 确保图片元素已添加到DOM中
+                    if (!backgroundImage.parentNode) {
+                        const backgroundContainer = document.getElementById('background-image-container');
+                        if (backgroundContainer) {
+                            backgroundContainer.appendChild(backgroundImage);
+                        }
+                    }
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+        
+        // 清除对话照片
+        clearConversationPhoto.addEventListener('click', function() {
+            conversationPhoto.value = '';
+            conversationPhotoPreview.classList.add('hidden');
+            conversationPreviewImage.src = '';
+            backgroundImage.src = '';
+            backgroundImage.className = '';
+        });
+        
+        // 处理人物信息提交
+        async function handleProfileSubmit(e) {
+            e.preventDefault();
+            
+            // 保存当前联系人信息
+            currentContact = {
+                contact_id: contactId.value,
+                name: contactName.value,
+                tags: contactTags.value.split(',').map(tag => tag.trim()).filter(tag => tag),
+                last_meeting: lastMeeting.value
+            };
+            
+            // 保存到联系人数据文件（实际调用API）
+            const saveSuccess = await saveContactToData(currentContact);
+            
+            // 无论保存是否成功，都继续到对话测试界面
+            // （因为即使保存失败，前端仍然可以使用本地数据进行测试）
+            profileInputScreen.classList.add('hidden');
+            conversationScreen.classList.remove('hidden');
+            contactNameDisplay.textContent = currentContact.name;
+        }
+        
+        // 保存联系人到数据（实际调用API）
+        async function saveContactToData(contact) {
+            try {
+                console.log('准备保存联系人数据:', contact);
+                
+                // 调用后端API保存联系人信息
+                console.log('发送POST请求到 /profile/');
+                const response = await fetch('/profile/', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(contact)
+                });
+                
+                console.log('POST /profile/ 响应状态码:', response.status);
+                console.log('POST /profile/ 响应头:', response.headers);
+                
+                const data = await response.json();
+                console.log('POST /profile/ 响应内容:', data);
+                
+                if (response.ok) {
+                    console.log('联系人数据保存成功:', data);
+                    addMessage('system', `联系人信息保存成功！ID: ${contact.contact_id}`);
+                    return true;
+                } else {
+                    console.error('保存联系人数据失败:', data);
+                    if (debugMode) {
+                        // 显示详细错误信息
+                        addMessage('system', `保存联系人信息失败: ${data.detail || '未知错误'}`);
+                    }
+                    return false;
+                }
+            } catch (error) {
+                console.error('保存联系人数据时发生错误:', error);
+                addMessage('system', `保存联系人信息时发生网络错误: ${error.message}`);
+                return false;
+            }
+        }
+        
+        // 返回欢迎界面
+        function backToWelcomeScreen() {
+            profileInputScreen.classList.add('hidden');
+            welcomeScreen.classList.remove('hidden');
+            profileForm.reset();
+            profilePhotoPreview.classList.add('hidden');
+        }
+        
+        // 处理对话配置提交
+        function handleConversationSubmit(e) {
+            e.preventDefault();
+            
+            // 保存对话配置
+            currentConversation.scene = scene.value;
+            currentConversation.purpose = purpose.value;
+            
+            // 更新显示
+            scenePurposeDisplay.textContent = `${scene.value} · ${purpose.value}`;
+            conversationScene.textContent = scene.value;
+            conversationPurpose.textContent = purpose.value;
+            
+            // 显示对话区域
+            conversationConfig.classList.add('hidden');
+            conversationArea.classList.remove('hidden');
+            messageInput.focus();
+        }
+        
+        // 发送用户消息
+        async function sendUserMessage() {
+            const messageText = messageInput.value.trim();
+            if (!messageText) return;
+            
+            // 清空输入框
+            messageInput.value = '';
+            
+            // 添加用户消息到对话
+            addMessage('user', messageText);
+            
+            // 生成回复建议
+            await generateResponseSuggestions(messageText);
+        }
+        
+        // 添加消息到对话区域
+        function addMessage(sender, text) {
+            const messageElement = document.createElement('div');
+            messageElement.className = sender === 'user' ? 'flex justify-end' : 'flex justify-start';
+            
+            const messageBubble = document.createElement('div');
+            messageBubble.className = 
+                sender === 'user' 
+                    ? 'bg-primary text-white p-3 rounded-lg rounded-br-none max-w-[80%]' 
+                    : 'bg-gray-100 text-gray-800 p-3 rounded-lg rounded-bl-none max-w-[80%]';
+            
+            messageBubble.textContent = text;
+            messageElement.appendChild(messageBubble);
+            messagesContainer.appendChild(messageElement);
+            
+            // 滚动到底部
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            
+            // 保存消息
+            currentConversation.messages.push({sender, text, timestamp: new Date()});
+        }
+        
+        // 生成回复建议
+        async function generateResponseSuggestions(userMessage) {
+            // 显示正在生成提示
+            const typingIndicator = document.createElement('div');
+            typingIndicator.className = 'flex justify-start';
+            typingIndicator.innerHTML = `
+                <div class="bg-gray-100 text-gray-800 p-3 rounded-lg rounded-bl-none max-w-[80%]">
+                    <div class="flex space-x-1">
+                        <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
+                        <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce [animation-delay:0.2s]"></div>
+                        <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce [animation-delay:0.4s]"></div>
+                    </div>
+                    <div class="text-xs text-gray-500 mt-1">正在调用后端生成回复...</div>
+                </div>
+            `;
+            messagesContainer.appendChild(typingIndicator);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+            // 调用API生成建议话术
+            const startTime = Date.now();
+            try {
+                // 确保currentConversation.messages存在且为数组
+                if (!currentConversation.messages || !Array.isArray(currentConversation.messages)) {
+                    currentConversation.messages = [];
+                }
+                
+                // 准备完整的对话历史，确保所有消息都被传递
+                const conversationHistory = currentConversation.messages.map(msg => ({
+                    role: msg.sender === 'user' ? 'user' : 'assistant',
+                    content: msg.text
+                }));
+
+                const response = await fetch('/suggest/', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        message: userMessage,  // 添加用户消息到请求中
+                        contact_id: currentContact.contact_id,
+                        scene: currentConversation.scene,
+                        use_api: currentConversation.useDeepSeek,
+                        conversation_history: conversationHistory  // 传递完整的对话历史
+                    })
+                });
+                const endTime = Date.now();
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP错误: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                // 在调试模式下显示API响应
+                if (debugMode) {
+                    const debugInfo = document.createElement('div');
+                    debugInfo.className = 'flex justify-center mb-2';
+                    debugInfo.innerHTML = `
+                        <div class="bg-gray-50 text-gray-600 text-xs px-3 py-1 rounded-full inline-block">
+                            <i class="fa fa-code mr-1"></i>API响应 (${endTime - startTime}ms): ${JSON.stringify(data).substring(0, 100)}...
+                        </div>
+                    `;
+                    messagesContainer.appendChild(debugInfo);
+                    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                }
+                
+                if (data.status === 'success' && data.suggestion) {
+                    // 保存API返回的对话历史（可选，这里我们自己维护对话历史）
+                    if (data.conversation_history) {
+                        // 可以根据需要更新本地对话历史
+                    }
+                    
+                    // 根据用户需求，只显示一个建议
+                    const suggestion = data.suggestion;
+                    
+                    // 显示单个建议
+                    displaySingleSuggestion(suggestion);
+                } else {
+                    // 如果没有有效的建议，显示单个默认建议
+                    displaySingleSuggestion('您好，很高兴见到您！');
+                }
+            } catch (error) {
+                console.error('生成回复建议失败:', error);
+                
+                // 显示错误消息
+                const errorMessage = document.createElement('div');
+                errorMessage.className = 'flex justify-start';
+                
+                let errorContent = `
+                    <div class="bg-red-50 text-red-600 p-3 rounded-lg rounded-bl-none max-w-[80%] text-sm">
+                        <i class="fa fa-exclamation-circle mr-1"></i>生成回复建议失败，请重试
+                    </div>
+                `;
+                
+                // 在调试模式下显示更详细的错误信息
+                if (debugMode) {
+                    errorContent = `
+                        <div class="bg-red-50 text-red-600 p-3 rounded-lg rounded-bl-none max-w-[80%] text-sm">
+                            <i class="fa fa-exclamation-circle mr-1"></i>生成回复建议失败
+                            <div class="mt-1 text-xs text-red-500">错误: ${error.message}</div>
+                            <div class="mt-1 text-xs text-gray-500">请检查后端服务是否正常运行</div>
+                        </div>
+                    `;
+                }
+                
+                errorMessage.innerHTML = errorContent;
+                messagesContainer.appendChild(errorMessage);
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            }
+            
+            // 确保typingIndicator被移除（在try-catch结构外统一处理）
+            if (typingIndicator && messagesContainer.contains(typingIndicator)) {
+                messagesContainer.removeChild(typingIndicator);
+            }
+        }
+        
+        // 显示单个回复建议
+        function displaySingleSuggestion(suggestion) {
+            const suggestionsElement = document.createElement('div');
+            suggestionsElement.className = 'space-y-2';
+            
+            // 添加系统提示
+            const systemPrompt = document.createElement('div');
+            systemPrompt.className = 'text-center mb-2';
+            systemPrompt.innerHTML = `
+                <span class="inline-block bg-blue-50 text-primary text-xs px-3 py-1 rounded-full">
+                    <i class="fa fa-lightbulb-o mr-1"></i>智能回复建议
+                </span>
+            `;
+            suggestionsElement.appendChild(systemPrompt);
+            
+            // 添加建议
+            const suggestionElement = document.createElement('div');
+            suggestionElement.className = 'flex justify-start';
+            suggestionElement.innerHTML = `
+                <button class="suggestion-btn bg-primary/10 text-primary p-3 rounded-lg rounded-bl-none max-w-[80%] text-left hover:bg-primary/20 transition-all-300">
+                    ${suggestion}
+                </button>
+            `;
+            suggestionsElement.appendChild(suggestionElement);
+            
+            messagesContainer.appendChild(suggestionsElement);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            
+            // 绑定建议按钮事件
+            document.querySelectorAll('.suggestion-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    // 获取建议文本
+                    const suggestionText = this.textContent.trim();
+                    
+                    // 添加到对话
+                    addMessage('system', suggestionText);
+                    
+                    // 移除建议
+                    this.parentNode.remove();
+                    systemPrompt.remove();
+                    
+                    // 聚焦输入框
+                    messageInput.focus();
+                });
+            });
+        }
+        
+        // 显示多个回复建议（保留原功能）
+        function displaySuggestions(suggestion1, suggestion2) {
+            const suggestionsElement = document.createElement('div');
+            suggestionsElement.className = 'space-y-2';
+            
+            // 添加系统提示
+            const systemPrompt = document.createElement('div');
+            systemPrompt.className = 'text-center mb-2';
+            systemPrompt.innerHTML = `
+                <span class="inline-block bg-blue-50 text-primary text-xs px-3 py-1 rounded-full">
+                    <i class="fa fa-lightbulb-o mr-1"></i>智能回复建议
+                </span>
+            `;
+            suggestionsElement.appendChild(systemPrompt);
+            
+            // 添加建议1
+            const suggestionElement1 = document.createElement('div');
+            suggestionElement1.className = 'flex justify-start';
+            suggestionElement1.innerHTML = `
+                <button class="suggestion-btn bg-primary/10 text-primary p-3 rounded-lg rounded-bl-none max-w-[80%] text-left hover:bg-primary/20 transition-all-300">
+                    <span class="text-sm font-medium text-primary/70">建议 1:</span><br>
+                    ${suggestion1}
+                </button>
+            `;
+            suggestionsElement.appendChild(suggestionElement1);
+            
+            // 添加建议2
+            const suggestionElement2 = document.createElement('div');
+            suggestionElement2.className = 'flex justify-start';
+            suggestionElement2.innerHTML = `
+                <button class="suggestion-btn bg-primary/10 text-primary p-3 rounded-lg rounded-bl-none max-w-[80%] text-left hover:bg-primary/20 transition-all-300">
+                    <span class="text-sm font-medium text-primary/70">建议 2:</span><br>
+                    ${suggestion2}
+                </button>
+            `;
+            suggestionsElement.appendChild(suggestionElement2);
+            
+            messagesContainer.appendChild(suggestionsElement);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            
+            // 绑定建议按钮事件
+            document.querySelectorAll('.suggestion-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    // 获取建议文本（去掉"建议 X:"前缀）
+                    const suggestionText = this.innerHTML.split('<br>')[1].trim();
+                    
+                    // 添加到对话
+                    addMessage('system', suggestionText);
+                    
+                    // 移除所有建议
+                    document.querySelectorAll('.suggestion-btn').forEach(btn => {
+                        btn.parentNode.remove();
+                    });
+                    systemPrompt.remove();
+                    
+                    // 聚焦输入框
+                    messageInput.focus();
+                });
+            });
+        }
+        
+        // 切换语音录制
+        async function toggleVoiceRecording() {
+            if (isRecording) {
+                // 停止录制
+                stopVoiceRecording();
+            } else {
+                // 开始录制
+                startVoiceRecording();
+            }
+        }
+        
+        // 开始语音录制
+        async function startVoiceRecording() {
+            try {
+                // 显示语音输入状态
+                voiceInputStatus.classList.remove('hidden');
+                voiceStatusText.textContent = '正在录音... 请说话';
+                
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorder = new MediaRecorder(stream);
+                audioChunks = [];
+                
+                mediaRecorder.addEventListener('dataavailable', event => {
+                    audioChunks.push(event.data);
+                });
+                
+                mediaRecorder.addEventListener('stop', async () => {
+                    // 模拟语音识别过程，先显示正在识别
+                    voiceStatusText.textContent = '正在识别语音...';
+                    
+                    // 延迟模拟识别时间
+                    setTimeout(() => {
+                        // 获取模拟语音文本
+                        const simulatedText = getSimulatedVoiceText();
+                        messageInput.value = simulatedText;
+                        
+                        // 显示识别结果
+                        voiceStatusText.textContent = `识别结果: ${simulatedText}`;
+                        
+                        // 3秒后隐藏状态
+                        setTimeout(() => {
+                            voiceInputStatus.classList.add('hidden');
+                        }, 3000);
+                    }, 1500);
+                });
+                
+                mediaRecorder.start();
+                isRecording = true;
+                voiceInput.innerHTML = '<i class="fa fa-stop"></i>';
+                voiceInput.className = 'bg-red-100 text-red-500 p-2 rounded-lg hover:bg-red-200 transition-all-300 focus:outline-none';
+            } catch (error) {
+                console.error('启动录音失败:', error);
+                voiceStatusText.textContent = `录音失败: ${error.message}`;
+                voiceInputStatus.classList.remove('hidden');
+                
+                // 3秒后隐藏状态
+                setTimeout(() => {
+                    voiceInputStatus.classList.add('hidden');
+                }, 3000);
+            }
+        }
+        
+        // 停止语音录制
+        function stopVoiceRecording() {
+            if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                mediaRecorder.stop();
+                mediaRecorder.stream.getTracks().forEach(track => track.stop());
+            }
+            isRecording = false;
+            voiceInput.innerHTML = '<i class="fa fa-microphone"></i>';
+            voiceInput.className = 'bg-green-100 text-secondary p-2 rounded-lg hover:bg-green-200 transition-all-300 focus:outline-none';
+        }
+        
+        // 获取模拟语音文本（用于演示）
+        function getSimulatedVoiceText() {
+            const sampleTexts = [
+                '你好，最近工作怎么样？',
+                '这个项目进展得如何了？',
+                '你对这个方案有什么看法？',
+                '我们什么时候可以再次讨论这个问题？',
+                '很高兴见到你！',
+                '你有什么好的建议吗？'
+            ];
+            
+            return sampleTexts[Math.floor(Math.random() * sampleTexts.length)];
+        }
+        
+        // 处理结束对话
+        async function handleEndConversation() {
+            if (confirm('确定要结束对话并清理所有测试数据吗？')) {
+                // 清理数据
+                await cleanupTestData();
+                
+                // 显示结束界面
+                conversationScreen.classList.add('hidden');
+                endScreen.classList.remove('hidden');
+            }
+        }
+        
+        // 清理测试数据
+        async function cleanupTestData() {
+            // 调用API删除测试数据
+            if (currentContact && currentContact.contact_id) {
+                console.log('开始清理测试数据，当前联系人:', currentContact.name, 'ID:', currentContact.contact_id);
+                try {
+                    console.log('调用API删除联系人数据:', currentContact.contact_id);
+                    const response = await fetch(`/profile/${currentContact.contact_id}`, {
+                        method: 'DELETE',
+                        headers: {'Content-Type': 'application/json'}
+                    });
+                    
+                    console.log('删除API响应状态:', response.status);
+                    const data = await response.json();
+                    if (response.ok) {
+                        console.log('联系人数据删除成功:', data);
+                        addMessage('system', `联系人数据已成功删除: ${currentContact.name}`);
+                    } else {
+                        console.error('删除联系人数据失败:', data);
+                        addMessage('system', `删除联系人数据失败: ${data.detail || '未知错误'}`);
+                    }
+                } catch (error) {
+                    console.error('删除联系人数据时发生错误:', error);
+                    addMessage('system', `删除联系人数据时发生网络错误: ${error.message}`);
+                }
+            } else {
+                console.warn('无法删除联系人数据: currentContact或contact_id为空');
+                addMessage('system', '无法删除联系人数据: 联系人信息不存在');
+            }
+            
+            // 重置全局变量
+            currentContact = null;
+            currentConversation = {
+                messages: [],
+                useDeepSeek: true
+            };
+        }
+        
+        // 处理重新开始对话
+        function handleRestartConversation() {
+            // 重置全局变量，确保完全清除之前的对话上下文
+            currentContact = null;
+            currentConversation = {
+                messages: [],
+                useDeepSeek: true
+            };
+            
+            // 重置对话区域
+            messagesContainer.innerHTML = `
+                <div class="text-center">
+                    <span class="inline-block bg-gray-100 text-gray-600 text-sm px-3 py-1 rounded-full">
+                        对话已重新开始，请输入对方的话
+                    </span>
+                </div>
+            `;
+            messageInput.value = '';
+            messageInput.focus();
+            
+            // 清空背景图
+            backgroundImage.src = '';
+            backgroundImage.className = '';
+            
+            // 显示配置界面
+            conversationArea.classList.add('hidden');
+            conversationConfig.classList.remove('hidden');
+            conversationForm.reset();
+        }
+        
+        // 开始新测试
+        function startNewTest() {
+            endScreen.classList.add('hidden');
+            welcomeScreen.classList.remove('hidden');
+        }
+        
+        // 查看测试总结
+        function viewTestSummary() {
+            alert('测试总结功能开发中...');
+        }
+        
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+    
+    <!-- 移除了不存在的语法错误检测脚本 -->
+</body>
+</html>

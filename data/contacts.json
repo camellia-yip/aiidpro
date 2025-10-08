@@ -1,0 +1,44 @@
+[
+  {
+    "contact_id": "c_001",
+    "name": "Alice",
+    "tags": [
+      "AI",
+      "创业"
+    ],
+    "last_meeting": "2025-09-20"
+  },
+  {
+    "contact_id": "c_002",
+    "name": "Bob",
+    "tags": [
+      "音乐",
+      "旅行"
+    ],
+    "last_meeting": "2025-09-28"
+  },
+  {
+    "contact_id": "test_1759917907",
+    "name": "测试联系人",
+    "tags": [
+      "测试",
+      "AI",
+      "社交"
+    ],
+    "last_meeting": "2024-07-18"
+  },
+  {
+    "contact_id": "test_1",
+    "name": "吴京",
+    "tags": [
+      "男演员"
+    ],
+    "last_meeting": "2025-10-08"
+  },
+  {
+    "contact_id": "test_2",
+    "name": "乌萨奇",
+    "tags": [],
+    "last_meeting": "2025-10-08"
+  }
+]
